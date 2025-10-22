@@ -57,7 +57,7 @@ func TestTaskParam(t *testing.T) {
 		rtr.Use(httpmw.ExtractTaskParam(db))
 		rtr.Get("/", nil)
 		r, _ := setup(db)
-		chi.RouteContext(r.Context()).URLParams.Add("id", uuid.NewString())
+		chi.RouteContext(r.Context()).URLParams.Add("task", uuid.NewString())
 		rw := httptest.NewRecorder()
 		rtr.ServeHTTP(rw, r)
 
