@@ -1248,8 +1248,8 @@ func New(options *Options) *API {
 				})
 			})
 		})
-		r.Route("/users", func(r chi.Router) {
-			r.Get("/first", api.firstUser)
+                r.Route("/users", func(r chi.Router) {
+                        r.Get("/first", api.firstUser)
 			r.Post("/first", api.postFirstUser)
 			r.Get("/authmethods", api.userAuthMethods)
 
@@ -1422,10 +1422,36 @@ func New(options *Options) *API {
 
 				// PTY is part of workspaceAppServer.
 			})
-		})
-		r.Route("/workspaces", func(r chi.Router) {
-			r.Use(
-				apiKeyMiddleware,
+                })
+                r.Route("/clients", func(r chi.Router) {
+                        r.Use(apiKeyMiddleware)
+                        r.Get("/", api.listClientAccounts)
+                        r.Post("/", api.postClientAccount)
+                        r.Route("/{client}", func(r chi.Router) {
+                                r.Patch("/", api.patchClientAccount)
+                                r.Get("/projects", api.listClientProjects)
+                                r.Post("/projects", api.postClientProject)
+                        })
+                })
+                r.Route("/projects", func(r chi.Router) {
+                        r.Use(apiKeyMiddleware)
+                        r.Route("/{project}", func(r chi.Router) {
+                                r.Patch("/", api.patchClientProject)
+                                r.Get("/teams", api.listProjectTeams)
+                                r.Post("/teams", api.postProjectTeam)
+                        })
+                })
+                r.Route("/teams", func(r chi.Router) {
+                        r.Use(apiKeyMiddleware)
+                        r.Route("/{team}", func(r chi.Router) {
+                                r.Patch("/", api.patchProjectTeam)
+                                r.Post("/members", api.postTeamMember)
+                                r.Delete("/members/{user}", api.deleteTeamMember)
+                        })
+                })
+                r.Route("/workspaces", func(r chi.Router) {
+                        r.Use(
+                                apiKeyMiddleware,
 			)
 			r.Get("/", api.workspaces)
 			r.Route("/{workspace}", func(r chi.Router) {
@@ -1451,11 +1477,16 @@ func New(options *Options) *API {
 				r.Put("/dormant", api.putWorkspaceDormant)
 				r.Put("/favorite", api.putFavoriteWorkspace)
 				r.Delete("/favorite", api.deleteFavoriteWorkspace)
-				r.Put("/autoupdates", api.putWorkspaceAutoupdates)
-				r.Get("/resolve-autostart", api.resolveAutostart)
-				r.Route("/port-share", func(r chi.Router) {
-					r.Get("/", api.workspaceAgentPortShares)
-					r.Post("/", api.postWorkspaceAgentPortShare)
+                                r.Put("/autoupdates", api.putWorkspaceAutoupdates)
+                                r.Get("/resolve-autostart", api.resolveAutostart)
+                                r.Route("/team", func(r chi.Router) {
+                                        r.Get("/", api.getWorkspaceTeam)
+                                        r.Post("/", api.postWorkspaceTeam)
+                                        r.Delete("/", api.deleteWorkspaceTeam)
+                                })
+                                r.Route("/port-share", func(r chi.Router) {
+                                        r.Get("/", api.workspaceAgentPortShares)
+                                        r.Post("/", api.postWorkspaceAgentPortShare)
 					r.Delete("/", api.deleteWorkspaceAgentPortShare)
 				})
 				r.Get("/timings", api.workspaceTimings)
